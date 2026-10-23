@@ -1,0 +1,42 @@
+# -*- mode: ruby -*-
+# vi: set ft=ruby :
+Vagrant.configure("2") do |config|
+  config.vm.box = "cloud-image/ubuntu-26.04"
+  config.vm.box_check_update = false
+  config.vm.network "public_network"
+  config.vm.network "forwarded_port", guest: 82, host: 82
+  config.vm.provider "virtualbox" do |vb|
+    # Display the VirtualBox GUI when booting the machine
+    vb.gui = true
+    vb.name = "vargant_vm"
+    vb.cpus = 2
+    # Customize the amount of memory on the VM:
+    vb.memory = "1024"
+  end
+  config.vm.provision "shell", inline: <<-SHELL
+    apt-get update
+    apt-get install nginx -y 
+    sed -i -e 's/listen 80 default_server;/listen 82 default_server;/' /etc/nginx/sites-available/default
+    sed -i -e 's/server_name _;/server_name vargant_vm.local;' /etc/nginx/sites-available/default
+     cat > /var/www/html/index.html <<'HTML'
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Vagrant Nginx Server</title>
+</head>
+<body>
+    <h1>Welcome to my Nginx server!</h1>
+    <p>Nginx was installed using Vagrant provisioning.</p>
+    <p>Ubuntu + VirtualBox + Nginx on port 82.</p>
+    <p>If Triolan provides a public IP address instead of a private one,
+       this page may be accessible online with the right network configuration.</p>
+</body>
+</html>
+HTML
+systemctl enable nginx
+systemctl restart nginx
+ip -4 addr
+  SHELL
+end
