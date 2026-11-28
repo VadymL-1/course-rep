@@ -16,6 +16,7 @@ def gues_check(number, guess):
     
 
 number = random.randrange(1, 101)
+print (number)
 
 for i in range (0,5):
     guess = input("Pass your number: ")
